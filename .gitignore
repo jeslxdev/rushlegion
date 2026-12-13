@@ -1,0 +1,8 @@
+.env
+.env.*
+node_modules/
+*.log
+instrucoes.md
+*.pem
+*.key
+Rush-Legion.html
