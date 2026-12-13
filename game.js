@@ -86,10 +86,13 @@ aqua.onBeforeCompile=shader=>{
  float glint=smoothstep(1.95,2.99,wave);
  diffuseColor.rgb*=.68+.11*wave+.2*sin(p.x*.21+p.y*.12);
  diffuseColor.rgb+=vec3(.25,.65,.74)*glint*glint;
- diffuseColor.rgb*=smoothstep(3.,7.,abs(seaPos.x));
+ diffuseColor.rgb*=.45+.55*smoothstep(4.8,7.,abs(seaPos.x));
  `);
 };
 
+const crag=new T.DodecahedronGeometry(.5,0),rock=0x5d6474,rockDark=0x3d4352;
+const foam=new T.MeshBasicMaterial({color:0xe9fbff,transparent:true,opacity:.42,depthWrite:false});
+const windowGlow=new T.MeshBasicMaterial({color:0xffcf7a});
 for(let i=0;i<16;i++){
  const tower=group(sea,(i%2?1:-1)*(10+i%3*3),-3,13-i*5.1),h=4+i%5;
  part(tower,round,slate,0,h/2,0,4,h,4);
@@ -99,11 +102,39 @@ for(let i=0;i<16;i++){
  for(let k=0;k<8;k++){
  const g=group(tower);g.rotation.y=k*Math.PI/4;
  box(g,0xffb452,0,h-1.85,1.99,.28,1,.09);
+ if(k%2===0)box(g,windowGlow,0,h*.45,2.01,.22,.5,.05);
  }
+ // Base rochosa e espuma: a torre assenta num ilhéu em vez de sair direto da água.
+ part(tower,crag,rock,0,.25,0,5.4,1.1,5.4).rotation.y=i;
+ part(tower,crag,rockDark,.9,.05,-.6,2.6,.8,2.2).rotation.y=i*2;
+ part(tower,disc,foam,0,.22,0,7.4,7.4,1).rotation.x=-Math.PI/2;
+ const flag=group(tower,0,h+4.6,0);
+ box(flag,0x2a2433,0,.55,0,.05,1.1,.05);
+ box(flag,i%2?0xe23b4f:0x1f5ee8,.36,.88,0,.68,.38,.02);
+}
+// Rochedos soltos no mar, com espuma.
+for(let i=0;i<14;i++){
+ const side=i%2?1:-1,r=group(sea,side*(7.4+rand()*12),-3,14-i*5.9);
+ part(r,crag,rock,0,.1,0,.8+rand()*1.6,.5+rand()*.9,.8+rand()*1.3).rotation.y=rand()*6;
+ if(rand()<.6)part(r,crag,rockDark,.5,0,.3,.5+rand(),.4+rand()*.5,.6+rand()).rotation.y=rand()*6;
+ part(r,disc,foam,0,.22,0,2.6+rand()*1.4,2+rand(),1).rotation.x=-Math.PI/2;
 }
 box(scene,slate,0,-.57,-29,10,1,94);
+const wake=group(scene);
 for(let j=-6;j<=24;j++){
  const z=-j*3;
+ // Pilares da ponte a cada 12 m, alinhados com as torres de tocha, com quebra-mar dos dois lados.
+ if(j%4===0){
+ box(road,0x647697,0,-1.95,z,10.6,2.4,1.5);
+ box(road,0x49577a,0,-1.1,z,10.7,.18,1.7);
+ for(const side of [-1,1]){
+ box(road,0x647697,side*5.9,-1.95,z,1.5,2.4,1.5).rotation.y=.785;
+ box(road,0xaeb3c0,side*5.9,-.72,z,1.6,.16,1.6).rotation.y=.785;
+ }
+ part(wake,disc,foam,0,-2.77,z,13.4,2.6,1).rotation.x=-Math.PI/2;
+ }
+ // Arco entre pilares: cornija sob o tabuleiro, visível dos lados.
+ for(const side of [-1,1])box(road,0x647697,side*5.06,-.98,z,.14,.2,3);
  for(let k=0;k<5;k++){
  box(road,[0x767e95,0x81889e,0x798399,0x8790a5][(j*3+k*7+40)%4],(k-2)*1.84,-.06,z,1.82,.12,2.98);
  }
@@ -292,7 +323,7 @@ function forge(d,reverse){
 function reset(){
  for(const a of [...allies,...foes,...gates,...shots,...debris])scene.remove(a.root);
  allies=[];foes=[];shots=[];gates=[];debris=[];
- road.position.z=distance=x=goal=cooldown=kills=earned=0;rate=1;life=3;notice=0;$('toast').textContent='';
+ road.position.z=wake.position.z=distance=x=goal=cooldown=kills=earned=0;rate=1;life=3;notice=0;$('toast').textContent='';
  scene.fog.color.setHex([0xffe3be,0xffa988,0xb3a5ea][stage]);
 scene.background.copy(scene.fog.color);
 sun.color.setHex([0xfff2dd,0xffcca0,0xbacaff][stage]);
@@ -347,7 +378,7 @@ function update(dt){
  goal=clamp(goal+dt*9*(axis+Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'))),-4,4);
  x+=clamp(goal-x,-dt*12,dt*12);
  const dz=Math.min(157-distance,dt*(5.2+stage*.45));distance+=dz;
- road.position.z=distance%12;for(const item of sea.children){item.position.z+=dz;if(item.position.z>18)item.position.z-=82}
+ road.position.z=wake.position.z=distance%12;for(const item of sea.children){item.position.z+=dz;if(item.position.z>18)item.position.z-=82}
  $('progress').style.width=distance/157*100+'%';
  for(const g of gates){
  g.root.position.z=distance-g.d;
@@ -463,7 +494,7 @@ function draw(){
  f.scale.y=1+.15*Math.sin(clock*11+f.position.x+f.userData.z);
  f.rotation.y=clock;
  }
- tide.value=clock;syncCrowds();
+ tide.value=clock;foam.opacity=.36+.08*Math.sin(clock*2.3);syncCrowds();
  render.render(scene,camera);
  ctx.globalCompositeOperation='lighter';
  for(let i=-3;i<=0;i++){
