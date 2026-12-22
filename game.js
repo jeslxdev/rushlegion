@@ -265,11 +265,9 @@ function relic(parent,id){
  if(id!==0){sculpt(g,id===1?"machado":"cajado",id);return g}
  box(g,0x452940,0,0,0,.09,.55,.09);
  part(g,gem,gold,0,-.28,0,.17,.2,.17);
- if(id===0){
  box(g,gold,0,.19,0,.41,.09,.13);
  part(g,gem,0xe8fdff,0,.59,0,.22,1,.115);
  box(g,tones[id],0,.51,.06,.042,.56,.04);
- }
  return g;
 }
 function equip(a){
@@ -506,7 +504,8 @@ function update(dt){
  const p=a.root.position;p.z+=dz;
  if(p.z< -13)continue;
  a.hit=Math.max(0,a.hit-7*dt);
- if(a.boss&&!a.arrived){a.arrived=clock;burst(p,"#ff7223",4,true)}
+ if(a.boss&&!a.arrived)a.arrived=clock;
+ if(a.boss&&!a.landed&&clock-a.arrived>=.5){a.landed=true;burst(p,"#ff7223",4,true)}
  if(a.boss)a.root.position.y=Math.max(0,3.2-13*(clock-a.arrived)**2);
  if(p.z>-2.7)a.swing=.1+.097*Math.cos(clock*10);
  walk(a,clock);
@@ -647,6 +646,13 @@ function effects(){
  ctx.restore();
 }
 function draw(){
+ // Open the framing just before the Titan arrives. Leave the full squad visible.
+ const reveal=T.MathUtils.smoothstep(distance,143,155);
+ const fov=52+reveal*16;
+ if(camera.fov!==fov||camera.rotation.x!==-.66+reveal*.096){
+   camera.fov=fov;camera.rotation.x=-.66+reveal*.096;
+   camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ }
  ctx.clearRect(0,0,W,H);
  for(const a of [...foes,...gates])a.root.visible=a.root.position.z>-33;
  for(const g of gates)if(g.icon){
@@ -688,8 +694,15 @@ function draw(){
  label(g.value,u,v,Math.abs(u-W/2)*.55);
  }
  const boss=foes.find(a=>a.boss);
- if(boss&&boss.root.position.z>-15)label('TITÃ  '+Math.ceil(boss.hp/boss.max*100)+'%',...screen(boss.root.position.x,5,boss.root.position.z),22,'#ffce40');
- if(allies.length)label(allies.length,...screen(x,2.43,0),25,'#82f6ff');
+ if(boss&&boss.root.position.z>-15){
+   const [u,v]=screen(boss.root.position.x,6.65,boss.root.position.z);
+   label("TITÃ  "+Math.ceil(boss.hp/boss.max*100)+"%",u,Math.max(H<=570?69:95,v),19,"#ffce40");
+ }
+ if(allies.length){
+   const [u,v]=screen(x,2.43,0);
+   const nearGate=gates.some(g=>g.d-distance<3.6);
+   label(allies.length,u,nearGate?v+Math.min(124,H*.195):v,25,'#82f6ff');
+ }
 }
 onkeydown=e=>{
  keys.add(e.code);if(e.repeat)return;

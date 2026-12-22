@@ -34,12 +34,13 @@ try {
  writeFileSync("frames.html",source);
  await page.goto(pathToFileURL("frames.html").href);
  await page.waitForFunction(()=>typeof window.shot==="function");
- for(const [name,level,m] of [["costa",0,1.8],["combate",null,9.6],["canal",1,34.5],["ponte",2,52.8],["tita",null,156]]){
+ for(const [name,level,m] of [["costa",0,1.8],["combate",null,9.6],["canal",1,34.5],["ponte",2,52.8],["tita",null,156],["chefeAzul",0,156],["chefeRubro",1,156]]){
    const stats=await page.evaluate(([l,m])=>window.shot(l,m),[level,m]);
    console.log("STAGE",name,JSON.stringify(stats));
    assert.equal(stats[5],0);
    assert.ok(stats[1]>=m,name);
    const jpg=await page.screenshot({type:"jpeg",path:name+".jpg",quality:83});
+   if(name!=="tita")continue;
    const img=jpg.toString("base64");
    for(let i=0;i<img.length;i+=4096)console.log("VIEW",name,i,img.slice(i,i+4096));
  }
