@@ -1,7 +1,4 @@
-const fs=require('node:fs');
-const read=file=>fs.readFileSync(file,'utf8');
-const lib=fs.readFileSync('three.js').toString('base64');
-const game=read('game.js').replace("import * as T from './three.js';","const T=await import('data:text/javascript;base64,"+lib+"');");
-const notices=['LICENSE','THREE-LICENSE.txt'].map(read).join('\n');
-const html=read('index.html').replace('./feilen.svg','data:image/svg+xml;base64,'+fs.readFileSync('feilen.svg').toString('base64')).replace('src="game.js">',()=> '>'+game);
-fs.writeFileSync('Rush-Legion.html',html+'\n<!--\n'+notices+'\n-->');
+const fs = require('node:fs');
+const icon = fs.readFileSync('feilen.svg').toString('base64');
+const page = fs.readFileSync('index.html', 'utf8');
+fs.writeFileSync('Rush-Legion.html', page.replace('./feilen.svg', 'data:image/svg+xml;base64,' + icon));

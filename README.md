@@ -1,13 +1,7 @@
 # Rush Legion
 
-Jogo 3D de corrida e combate para navegador. Conduza os guerreiros pela ponte, escolha equipamentos nos altares e enfrente o Titã.
+Jogo em reconstrução. A página temporária é estática e usa apenas `index.html` e `feilen.svg`.
 
-Use A/D, as setas, o controle Xbox ou arraste na tela. Pressione P para pausar.
+Para gerar a página em arquivo único, execute `node build.cjs`.
 
-## Execução local pelo titular
-
-Com Node.js instalado, execute `node build.cjs` e abra `Rush-Legion.html`. Para servir os arquivos por HTTP, use `index.html`, `game.js`, `three.js`, `feilen.svg`, `LICENSE` e `THREE-LICENSE.txt`.
-
-## Direitos autorais
-
-© 2026 jeslxdev. Todos os direitos reservados. Consulte a [licença proprietária](LICENSE). O [Three.js](THREE-LICENSE.txt) mantém sua licença MIT.
+© 2026 jeslxdev. Todos os direitos reservados. Consulte a [licença](LICENSE).
