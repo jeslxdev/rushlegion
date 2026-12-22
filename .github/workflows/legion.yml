@@ -23,14 +23,22 @@ jobs:
       - name: Modelar ponte, heróis e armas
         run: |
           python art/legion.py
-          python - <<'PY'
-          import base64, pathlib
-          encoded = base64.b64encode(pathlib.Path('legionData.js').read_bytes()).decode()
-          for i in range(0,len(encoded),2048):
-              print('GEOMETRY', i, encoded[i:i+2048])
-          PY
+          git diff --exit-code --stat -- legionData.js
       - uses: actions/upload-artifact@v6
         with:
           name: Rush-Blender
           path: Rush-Legion.blend
           if-no-files-found: error
+      - run: node build.cjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Rush-Legion-Jogavel
+          path: Rush-Legion.html
+      - name: Testar a corrida
+        run: |
+          npm install --ignore-scripts --no-save --package-lock=false playwright-core@1.55.0
+          node art/check.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Rush-Legion-Cenas
+          path: "*.jpg"
